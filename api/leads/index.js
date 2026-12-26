@@ -324,6 +324,11 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Informe um WhatsApp válido para continuar.' });
   }
 
+  // A public API must enforce the same consent gate as the capture form.
+  if (!consentimentoFinal) {
+    return res.status(400).json({ error: 'Autorize o contato para solicitar a cotação.', code: 'LEAD_CONSENT_REQUIRED' });
+  }
+
   const triExternalId = crypto.randomUUID();
   const occurredAt = new Date().toISOString();
   const triPayload = buildTriLeadEvent({

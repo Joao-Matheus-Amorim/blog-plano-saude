@@ -149,3 +149,30 @@ test('outbox implements lease, dead-letter, requeue and unique event ids', () =>
   assert.match(source, /requeueDeadTriEvents/);
   assert.match(source, /status = 'delivered'/);
 });
+
+test('public lead handler rejects absent or declined consent before database access', async () => {
+  const { default: handler } = await import('../api/leads/index.js');
+  const env = globalThis.process.env;
+  const saved = env.DATABASE_URL;
+  delete env.DATABASE_URL; // synthetic test cannot write to any database
+  try {
+    for (const consent of [undefined, false, 'false']) {
+      const res = {
+        statusCode: 0, body: null,
+        status(code) { this.statusCode = code; return this; },
+        json(body) { this.body = body; return this; },
+        setHeader() {},
+      };
+      await handler({
+        method: 'POST',
+        body: { nome: 'Teste sintetico', telefone: '00000000000', consentimento_lgpd: consent },
+        headers: {}, socket: { remoteAddress: '127.0.0.1' }
+      }, res);
+      assert.equal(res.statusCode, 400);
+      assert.equal(res.body.code, 'LEAD_CONSENT_REQUIRED');
+    }
+  } finally {
+    if (saved === undefined) delete env.DATABASE_URL;
+    else env.DATABASE_URL = saved;
+  }
+});
