@@ -6,7 +6,9 @@ import { execFileSync } from 'node:child_process';
 import { validateSourceEvidenceOverlay, validateRuntimeSecurityOverlay, runtimeSecurityPaths, validateBuildSecurityOverlay, buildSecurityPaths, validateWorkflowSecurityOverlay, workflowSecurityPaths, validateDocReaderOverlay, docReaderPaths } from './tri-source-evidence-policy.mjs';
 import yaml from 'js-yaml';
 
-const ROOT = path.resolve(path.dirname(new globalThis.URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const evidencePath = path.join(ROOT, 'harness', 'TRI_ALIGNMENT_VALIDATION.json');
 const evidence = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
 const fail = (message) => {

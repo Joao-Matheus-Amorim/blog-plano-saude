@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const ROOT = path.resolve(path.dirname(new globalThis.URL(import.meta.url).pathname), '..');
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fail = (message) => {
   globalThis.console.error(`TRI_SECURITY_FAIL: ${message}`);
   globalThis.process.exit(1);
